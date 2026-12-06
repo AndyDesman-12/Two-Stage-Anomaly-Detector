@@ -17,6 +17,10 @@ species-specific autoencoders and picks the right ones for each recording:
 
 ## Network structure
 
+<p align="center">
+  <img src="figures/network_structure.png" alt="Autoencoder network structure" width="750">
+</p>
+
 Every model in the library is the same fully connected autoencoder ([common.py](common.py)). The input
 is one 3-second segment, so n = 3 s x sampling rate; the recordings are sampled at 10 kHz, so
 n = 30,000 for all released models. The encoder output (16 values) is the latent embedding used for
@@ -32,11 +36,6 @@ model selection in stage 1.
 | Decoder | Linear + ReLU  | 256         | 16,640                  |
 | Decoder | Linear         | n           | 7,710,000               |
 |         | **Total**      |             | **15,425,472**          |
-
-```
-input (n) ─► Linear 256 ─► ReLU ─► Linear 64 ─► ReLU ─► Linear 16 ─► ReLU ─► latent (16)
-latent (16) ─► Linear 64 ─► ReLU ─► Linear 256 ─► ReLU ─► Linear n ─► reconstruction (n)
-```
 
 ## Results
 
