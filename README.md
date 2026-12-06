@@ -15,6 +15,29 @@ species-specific autoencoders and picks the right ones for each recording:
    anomalous when its reconstruction error exceeds the threshold of that model (mean + 3 std of the
    errors on normal training segments). The detections of the k models are joined with a logical OR.
 
+## Network structure
+
+Every model in the library is the same fully connected autoencoder ([common.py](common.py)). The input
+is one 3-second segment, so n = 3 s x sampling rate; the recordings are sampled at 10 kHz, so
+n = 30,000 for all released models. The encoder output (16 values) is the latent embedding used for
+model selection in stage 1.
+
+| Part    | Layer          | Output size | Parameters (n = 30,000) |
+|---------|----------------|------------:|------------------------:|
+| Input   | 3 s segment    | n           |                         |
+| Encoder | Linear + ReLU  | 256         | 7,680,256               |
+| Encoder | Linear + ReLU  | 64          | 16,448                  |
+| Encoder | Linear + ReLU  | **16 (latent)** | 1,040               |
+| Decoder | Linear + ReLU  | 64          | 1,088                   |
+| Decoder | Linear + ReLU  | 256         | 16,640                  |
+| Decoder | Linear         | n           | 7,710,000               |
+|         | **Total**      |             | **15,425,472**          |
+
+```
+input (n) ─► Linear 256 ─► ReLU ─► Linear 64 ─► ReLU ─► Linear 16 ─► ReLU ─► latent (16)
+latent (16) ─► Linear 64 ─► ReLU ─► Linear 256 ─► ReLU ─► Linear n ─► reconstruction (n)
+```
+
 ## Results
 
 IoU between the detected and the marked stimulus region, averaged over recordings, and the share of
@@ -112,8 +135,7 @@ The single-model baseline is trained the same way on the pooled folder:
 
 Training details: signals are detrended and z-scored, cut into non-overlapping 3-second segments,
 and only segments outside the marked stimulus are used. Each recording is added a second time with a
-random time shift of up to 1 s. The autoencoder (fully connected, n -> 256 -> 64 -> 16 -> 64 -> 256 -> n)
-is trained with the L1 loss, Adam (lr 1e-3), batch size 16, for up to 500 epochs with early stopping
+random time shift of up to 1 s. The autoencoder (see Network structure) is trained with the L1 loss, Adam (lr 1e-3), batch size 16, for up to 500 epochs with early stopping
 after 20 epochs without improvement. The paper splits and training runs used no fixed random seed,
 so a retrained library gives slightly different numbers.
 
