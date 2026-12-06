@@ -15,6 +15,14 @@ species-specific autoencoders and picks the right ones for each recording:
    anomalous when its reconstruction error exceeds the threshold of that model (mean + 3 std of the
    errors on normal training segments). The detections of the k models are joined with a logical OR.
 
+<p align="center">
+  <img src="figures/two_stage_pipeline.png" alt="Overview of the dynamic two-stage detection pipeline" width="900">
+</p>
+
+*Overview of the dynamic two-stage detection pipeline (top-2). The similarity scores in the figure are
+for illustration only. The code supports Euclidean, cosine and Manhattan similarity; the Results
+section states which one gives the paper numbers.*
+
 ## Network structure
 
 <p align="center">
